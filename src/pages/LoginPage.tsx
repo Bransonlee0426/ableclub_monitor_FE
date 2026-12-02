@@ -148,7 +148,6 @@ const LoginPage: React.FC = () => {
           {/* Login Header */}
           <div className="relative text-center mb-4 sm:mb-6">
             <h1 className="text-2xl sm:text-3xl font-bold text-primary">AbleClub Monitor</h1>
-            <span className="absolute bottom-0 right-0 badge badge-secondary badge-sm">BETA</span>
           </div>
 
           {/* Login Form */}
