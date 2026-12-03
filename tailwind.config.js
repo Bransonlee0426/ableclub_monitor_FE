@@ -1,3 +1,5 @@
+const themes = require('daisyui/src/theming/themes');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
@@ -12,8 +14,38 @@ module.exports = {
   ],
   daisyui: {
     themes: [
-      'light',
-      'dark',
+      {
+        light: {
+          ...themes.light,
+          primary: '#385B88',
+          'primary-content': '#FFFFFF',
+          secondary: '#E4EAF3',
+          'secondary-content': '#385B88',
+          'base-100': '#FFFDF8',
+          'base-200': '#F7F3EA',
+          'base-300': '#DDD8C9',
+          'base-content': '#252C24',
+          info: '#385B88',
+          error: '#A7293C',
+          '--muted-content': '#566450',
+          '--field-border': '#818B79',
+        },
+        dark: {
+          ...themes.dark,
+          primary: '#A5C3E9',
+          'primary-content': '#172534',
+          secondary: '#303D4E',
+          'secondary-content': '#A5C3E9',
+          'base-100': '#2D2822',
+          'base-200': '#231F1A',
+          'base-300': '#4A4134',
+          'base-content': '#F0E8D8',
+          info: '#A5C3E9',
+          error: '#FFB4A8',
+          '--muted-content': '#C0B299',
+          '--field-border': '#887A65',
+        },
+      },
       'cupcake',
       'bumblebee',
       'emerald',
@@ -50,4 +82,4 @@ module.exports = {
     logs: true, // Shows info about daisyUI version and used config in the console when building your CSS
     themeRoot: ":root", // The element that receives theme color CSS variables
   },
-} 
+};
