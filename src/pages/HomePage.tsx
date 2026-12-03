@@ -6,8 +6,6 @@ import apiClient from '../api/apiClient';
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const { logout } = useAuth();
-  const [activeTab, setActiveTab] = useState('keywords');
-  const [notificationType, setNotificationType] = useState('email');
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
   const [keywords, setKeywords] = useState<string[]>([]);
@@ -28,7 +26,6 @@ const HomePage: React.FC = () => {
         const data = response.data;
         
         // Update states with fetched data
-        setNotificationType(data.notify_type);
         setEmail(data.email_address || '');
         setKeywords(data.keywords || []);
         setUpdatedAt(data.updated_at);
@@ -64,11 +61,9 @@ const HomePage: React.FC = () => {
 
   const handleSave = async () => {
     // 0. 前置表單驗證 (Email)
-    if (notificationType === 'email') {
-      if (!email || !validateEmail(email)) {
-        setEmailError('請輸入有效的 Email 格式');
-        return;
-      }
+    if (!validateEmail(email)) {
+      setEmailError('請輸入有效的 Email 格式');
+      return;
     }
     
     setIsSaving(true);
@@ -76,7 +71,7 @@ const HomePage: React.FC = () => {
     
     // 1. 準備請求 Body
     const requestBody = {
-      notify_type: notificationType,
+      notify_type: 'email',
       email_address: email,
       keywords: keywords,
     };
@@ -162,84 +157,31 @@ const HomePage: React.FC = () => {
         </button>
       </div>
 
-      {/* Tab Navigation */}
-      <div className="tabs tabs-boxed w-full max-w-4xl mx-auto">
-        <input 
-          type="radio" 
-          name="my_tabs_6" 
-          className="tab !w-36" 
-          aria-label="關鍵字提示"
-          checked={activeTab === 'keywords'}
-          onChange={() => setActiveTab('keywords')}
-        />
-        <div className="tab-content bg-base-100 border-base-300 rounded-md p-6">
+      <div className="w-full max-w-4xl mx-auto">
+        <div className="bg-base-100 border border-base-300 rounded-md p-6">
           <div className="max-w-lg mx-auto">
             <h2 className="text-xl font-semibold mb-6 text-center">關鍵字提示功能</h2>
             
             <div className="space-y-2">
-              {/* 第一個欄位：通知方式選擇 */}
               <div className="form-control">
-                <label className="label">
-                  <span className="label-text font-medium">選擇通知方式</span>
+                <label className="label" htmlFor="email-address">
+                  <span className="label-text font-medium">Email 地址</span>
                 </label>
-                <div className="flex gap-4">
-                  <label className="label cursor-pointer">
-                    <input 
-                      type="radio" 
-                      name="notification-type" 
-                      className="radio radio-primary" 
-                      checked={notificationType === 'email'}
-                      onChange={() => setNotificationType('email')}
-                    />
-                    <span className="label-text ml-2">Email</span>
-                  </label>
-                  <label className="label cursor-pointer opacity-50">
-                    <input 
-                      type="radio" 
-                      name="notification-type" 
-                      className="radio radio-primary" 
-                      disabled
-                      checked={notificationType === 'telegram'}
-                      onChange={() => setNotificationType('telegram')}
-                    />
-                    <span className="label-text ml-2">Telegram（敬請期待）</span>
-                  </label>
-                </div>
-              </div>
-
-              {/* 第二個欄位：根據選擇顯示對應輸入框 */}
-              <div className="form-control">
-                <label className="label">
-                  <span className="label-text font-medium">
-                    {notificationType === 'email' ? 'Email 地址' : 'Telegram'}
-                  </span>
-                </label>
-                {notificationType === 'email' ? (
-                  <div>
-                    <input 
-                      type="email" 
-                      placeholder="請輸入您的 Email 地址" 
-                      className={`input input-bordered w-full ${emailError ? 'input-error' : ''}`}
-                      value={email}
-                      onChange={handleEmailChange}
-                    />
-                    {emailError && (
-                      <label className="label">
-                        <span className="label-text-alt text-error">{emailError}</span>
-                      </label>
-                    )}
-                  </div>
-                ) : (
-                  <input 
-                    type="text" 
-                    placeholder="Telegram 功能開發中..." 
-                    className="input input-bordered w-full" 
-                    disabled 
-                  />
+                <input
+                  id="email-address"
+                  type="email"
+                  placeholder="請輸入您的 Email 地址"
+                  className={`input input-bordered w-full ${emailError ? 'input-error' : ''}`}
+                  value={email}
+                  onChange={handleEmailChange}
+                  aria-invalid={!!emailError}
+                  aria-describedby={emailError ? 'email-error' : undefined}
+                />
+                {emailError && (
+                  <span id="email-error" className="label label-text-alt text-error">{emailError}</span>
                 )}
               </div>
 
-              {/* 第三個欄位：關鍵字提示 */}
               <div className="form-control">
                 <label className="label">
                   <span className="label-text font-medium">關鍵字設定</span>
@@ -312,13 +254,11 @@ const HomePage: React.FC = () => {
                 </div>
               </div>
 
-
-              {/* 第四個欄位：儲存按鈕 */}
               <div className="form-control">
                 <button 
                   className="btn btn-primary w-full"
                   onClick={handleSave}
-                  disabled={notificationType === 'telegram' || isSaving}
+                  disabled={isSaving}
                 >
                   {isSaving ? (
                     <span className="loading loading-spinner"></span>
@@ -363,40 +303,9 @@ const HomePage: React.FC = () => {
             </div>
           </div>
         </div>
-
-        <input 
-          type="radio" 
-          name="my_tabs_6" 
-          className="tab !w-40" 
-          aria-label="還沒想到的功能"
-          checked={activeTab === 'future'}
-          onChange={() => setActiveTab('future')}
-          defaultChecked 
-        />
-        <div className="tab-content bg-base-100 border-base-300 rounded-box p-6">
-          <div className="text-center opacity-50">
-            <h2 className="text-xl font-semibold mb-4">還沒想到的功能</h2>
-            <p className="text-base-content/50">此功能尚未開發，敬請期待...</p>
-            
-            {/* Disabled state styling */}
-            <div className="mt-6 space-y-4 pointer-events-none">
-              <div className="form-control">
-                <input 
-                  type="text" 
-                  placeholder="功能開發中..." 
-                  className="input input-bordered w-full" 
-                  disabled 
-                />
-              </div>
-              <button className="btn btn-disabled" disabled>
-                敬請期待
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );
 };
 
-export default HomePage; 
+export default HomePage;
