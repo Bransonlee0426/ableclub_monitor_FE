@@ -116,23 +116,23 @@ const HomePage: React.FC = () => {
   // Show loading spinner while fetching data
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-base-100 flex items-center justify-center">
+      <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <div className="text-center">
           <span className="loading loading-spinner loading-lg text-primary"></span>
-          <p className="mt-4 text-base-content/70">載入中...</p>
+          <p className="mt-4 text-[color:var(--muted-content)]">載入中...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-base-100 p-2 sm:p-6">
+    <div className="min-h-screen bg-base-200 px-3 py-4 sm:p-6">
       {/* 全域提示訊息 - 顯示在畫面上方中間 */}
       {alertInfo && (
-        <div className={`fixed top-7 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 ${
+        <div className={`fixed top-7 left-1/2 w-max max-w-[calc(100%-1.5rem)] transform -translate-x-1/2 z-50 transition-all duration-300 ${
           isAlertVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
         }`}>
-          <div role="alert" className={`alert alert-outline text-center ${
+          <div role="alert" className={`alert alert-outline bg-base-100 text-center [overflow-wrap:anywhere] ${
             alertInfo.type === 'success' 
               ? 'border-info text-info' 
               : 'border-error text-error'
@@ -142,12 +142,12 @@ const HomePage: React.FC = () => {
         </div>
       )}
       {/* Header with Logout Button */}
-      <div className="flex justify-between items-start mb-6">
+      <div className="mb-6 flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-primary mb-2">ABLE Club Monitor</h1>
+          <h1 className="text-xl sm:text-3xl font-bold text-primary">ABLE Club Monitor</h1>
         </div>
-        <button 
-          className="btn btn-outline btn-error btn-sm"
+        <button
+          className="btn btn-ghost btn-sm h-11 min-h-11 shrink-0 text-[color:var(--muted-content)]"
           onClick={handleLogout}
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -158,7 +158,7 @@ const HomePage: React.FC = () => {
       </div>
 
       <div className="w-full max-w-4xl mx-auto">
-        <div className="bg-base-100 border border-base-300 rounded-md p-6">
+        <div className="rounded-2xl border border-base-300 bg-base-100 p-4 sm:p-6">
           <div className="max-w-lg mx-auto">
             <h2 className="text-xl font-semibold mb-6 text-center">關鍵字提示功能</h2>
             
@@ -171,7 +171,9 @@ const HomePage: React.FC = () => {
                   id="email-address"
                   type="email"
                   placeholder="請輸入您的 Email 地址"
-                  className={`input input-bordered w-full ${emailError ? 'input-error' : ''}`}
+                  className={`input input-bordered w-full text-base placeholder:text-[color:var(--muted-content)] dark:bg-base-200 ${
+                    emailError ? 'input-error focus:outline-error' : 'border-[color:var(--field-border)] focus:outline-primary'
+                  }`}
                   value={email}
                   onChange={handleEmailChange}
                   aria-invalid={!!emailError}
@@ -183,19 +185,20 @@ const HomePage: React.FC = () => {
               </div>
 
               <div className="form-control">
-                <label className="label">
+                <label className="label" htmlFor="keyword">
                   <span className="label-text font-medium">關鍵字設定</span>
                 </label>
                 <div className="space-y-2">
                   {/* Keywords display */}
-                  <div className="flex flex-wrap gap-2 min-h-[2.5rem] p-2 border border-base-300 rounded-lg">
+                  <div className="flex flex-wrap items-center gap-2">
                     {keywords.length > 0 ? (
                       keywords.map((keyword, index) => (
-                        <div key={index} className="badge badge-primary gap-1" style={{ padding: '15px 0px 15px 15px' }}>
-                          {keyword}
+                        <div key={index} className="badge badge-secondary h-auto max-w-full gap-1 p-0 pl-3">
+                          <span className="min-w-0 [overflow-wrap:anywhere]">{keyword}</span>
                           <button
                             type="button"
-                            className="btn btn-ghost btn-xs text-primary-content hover:text-error"
+                            className="btn btn-ghost h-11 min-h-11 w-11 shrink-0 rounded-full p-0 hover:text-error"
+                            aria-label={`移除 ${keyword}`}
                             onClick={() => {
                               const newKeywords = keywords.filter((_, i) => i !== index);
                               setKeywords(newKeywords);
@@ -206,16 +209,17 @@ const HomePage: React.FC = () => {
                         </div>
                       ))
                     ) : (
-                      <span className="text-base-content/50 text-sm">尚未設定關鍵字</span>
+                      <span className="text-sm text-[color:var(--muted-content)]">尚未設定關鍵字</span>
                     )}
                   </div>
                   
                   {/* Keyword input */}
                   <div className="flex gap-2">
                     <input
+                      id="keyword"
                       type="text"
                       placeholder="輸入關鍵字"
-                      className="input input-bordered flex-1"
+                      className="input input-bordered min-w-0 flex-1 border-[color:var(--field-border)] text-base placeholder:text-[color:var(--muted-content)] focus:outline-primary dark:bg-base-200"
                       onCompositionStart={() => setIsComposing(true)}
                       onCompositionEnd={() => setIsComposing(false)}
                       onKeyDown={(e) => {
@@ -232,7 +236,7 @@ const HomePage: React.FC = () => {
                     />
                     <button
                       type="button"
-                      className="btn btn-outline btn-primary"
+                      className="btn btn-secondary shrink-0 focus-visible:outline-primary"
                       onClick={(e) => {
                         const input = e.currentTarget.previousElementSibling as HTMLInputElement;
                         const value = input.value.trim();
@@ -247,7 +251,7 @@ const HomePage: React.FC = () => {
                   </div>
                   
                   {/* Keywords helper text */}
-                  <div className="text-xs text-base-content/50">
+                  <div className="text-xs text-[color:var(--muted-content)]">
                     <p>• 設定您感興趣的關鍵字，當相關內容出現時會通知您</p>
                     <p>• 支援多個關鍵字，按 Enter 鍵或點擊新增按鈕來添加</p>
                   </div>
@@ -255,13 +259,14 @@ const HomePage: React.FC = () => {
               </div>
 
               <div className="form-control">
-                <button 
+                <button
                   className="btn btn-primary w-full"
                   onClick={handleSave}
                   disabled={isSaving}
+                  aria-busy={isSaving}
                 >
                   {isSaving ? (
-                    <span className="loading loading-spinner"></span>
+                    <span className="loading loading-spinner text-[color:var(--muted-content)]" role="status" aria-label="儲存中"></span>
                   ) : (
                     '儲存'
                   )}
@@ -271,7 +276,7 @@ const HomePage: React.FC = () => {
               {/* 更新時間顯示 */}
               {updatedAt && (
                 <div className="text-left">
-                  <p className="text-xs text-base-content/50">
+                  <p className="text-xs text-[color:var(--muted-content)]">
                     最後更新時間: {
                       (() => {
                         // Convert API format "2025-07-28-13:18" to standard ISO format

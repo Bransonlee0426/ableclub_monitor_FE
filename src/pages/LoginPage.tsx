@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { checkUserStatus, loginOrRegister } from '../api/auth';
 import { useAuth } from '../context/AuthContext';
 
+const inputClassName = 'input input-bordered h-12 w-full border-[color:var(--field-border)] text-base placeholder:text-[color:var(--muted-content)] focus:outline-primary aria-[invalid=true]:border-error aria-[invalid=true]:focus:outline-error';
+
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
@@ -143,7 +145,7 @@ const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-base-200 flex items-center justify-center p-2 sm:p-4">
-      <div className="card w-full max-w-md bg-base-100 shadow-xl mx-2 sm:mx-0">
+      <div className="card w-full max-w-md rounded-2xl border border-base-300 bg-base-100 shadow-xl mx-2 sm:mx-0">
         <div className="card-body p-4 sm:p-8">
           {/* Login Header */}
           <div className="relative text-center mb-4 sm:mb-6">
@@ -159,43 +161,50 @@ const LoginPage: React.FC = () => {
           >
             {/* Account Field */}
             <div className="form-control">
-              <label className="label pb-1 sm:pb-2">
+              <label className="label pb-1 sm:pb-2" htmlFor="login-username">
                 <span className="label-text font-medium text-sm sm:text-base">帳號</span>
               </label>
               <input
+                id="login-username"
                 type="text"
                 name="username"
                 placeholder="請輸入您的帳號"
-                className="input input-bordered w-full h-12 sm:h-12 text-base"
+                className={`${inputClassName} ${usernameError ? 'input-error' : ''} dark:bg-base-200`}
                 value={username}
                 onChange={handleUsernameChange}
                 onBlur={handleUsernameBlur}
                 autoComplete="username"
+                aria-invalid={!!usernameError}
+                aria-describedby={usernameError ? 'username-error' : undefined}
               />
               {/* Username error message */}
               {usernameError && (
-                <p className="text-error text-sm mt-1">{usernameError}</p>
+                <p id="username-error" className="text-error text-sm mt-1">{usernameError}</p>
               )}
             </div>
 
             {/* Password Field */}
             <div className="form-control">
-              <label className="label pb-1 sm:pb-2">
+              <label className="label pb-1 sm:pb-2" htmlFor="login-password">
                 <span className="label-text font-medium text-sm sm:text-base">密碼</span>
               </label>
               <div className="relative">
                 <input
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
                   name="password"
                   placeholder="請輸入您的密碼"
-                  className="input input-bordered w-full h-12 sm:h-12 pr-12 text-base"
+                  className={`${inputClassName} ${passwordError ? 'input-error' : ''} pr-12 dark:bg-base-200`}
                   value={password}
                   onChange={handlePasswordChange}
                   autoComplete="current-password"
+                  aria-invalid={!!passwordError}
+                  aria-describedby={passwordError ? 'password-error' : undefined}
                 />
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 hover:text-primary transition-colors touch-manipulation"
+                  className="absolute inset-y-0 right-0 flex w-11 touch-manipulation items-center justify-center text-[color:var(--muted-content)] transition-colors hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  aria-label={showPassword ? '隱藏密碼' : '顯示密碼'}
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -214,20 +223,21 @@ const LoginPage: React.FC = () => {
               </div>
               {/* Password error message */}
               {passwordError && (
-                <p className="text-error text-sm mt-1">{passwordError}</p>
+                <p id="password-error" className="text-error text-sm mt-1">{passwordError}</p>
               )}
             </div>
 
             {/* Invite Code Field */}
             <div className="form-control">
-              <label className="label pb-1 sm:pb-2">
+              <label className="label pb-1 sm:pb-2" htmlFor="login-invite-code">
                 <span className="label-text font-medium text-sm sm:text-base">邀請碼</span>
               </label>
               <input
+                id="login-invite-code"
                 type="text"
                 name="inviteCode"
                 placeholder="請輸入邀請碼"
-                className={`input input-bordered w-full h-12 sm:h-12 text-base ${isInviteCodeDisabled ? 'input-disabled bg-base-300' : ''}`}
+                className={`${inputClassName} ${isInviteCodeDisabled ? 'input-disabled bg-base-300' : 'dark:bg-base-200'}`}
                 value={inviteCode}
                 onChange={handleInviteCodeChange}
                 disabled={isInviteCodeDisabled}
@@ -237,7 +247,7 @@ const LoginPage: React.FC = () => {
 
             {/* Remember Me Checkbox - 記住我選項 */}
             <div className="form-control">
-              <label className="cursor-pointer label justify-start gap-2 py-2">
+              <label className="cursor-pointer label min-h-11 justify-start gap-2 py-2">
                 <input
                   type="checkbox"
                   className="checkbox checkbox-primary"
@@ -250,7 +260,7 @@ const LoginPage: React.FC = () => {
 
             {/* API Error Message */}
             {apiErrorMessage && (
-              <div className="text-error text-sm text-center">
+              <div role="alert" className="text-error text-sm text-center">
                 {apiErrorMessage}
               </div>
             )}
@@ -263,7 +273,7 @@ const LoginPage: React.FC = () => {
                 disabled={isLoading || isCheckingStatus}
               >
                 {(isLoading || isCheckingStatus) ? (
-                  <span className="loading loading-ring loading-md"></span>
+                  <span className="loading loading-ring loading-md text-[color:var(--muted-content)]" role="status" aria-label="處理中"></span>
                 ) : (
                   '登入'
                 )}
